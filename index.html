@@ -45,7 +45,15 @@
   </script>
 
   <style>
-    /* CSS Viewport Aspect Ratio constraints for 9:16 Signage */
+    /*
+      Scale everything with the screen: all Tailwind sizes are in rem, so tying the
+      root font size to the 16:9 container width keeps the layout identical on a
+      1080p, 4K or any other landscape display (16px at 1920px wide).
+    */
+    html {
+      font-size: calc(min(100vw, 100vh * (16 / 9)) / 120);
+    }
+
     body {
       background-color: #0a0c0e;
       font-family: 'Inter', sans-serif;
@@ -53,260 +61,453 @@
       user-select: none;
     }
 
-    /* Strict 9:16 Ratio Container for Digital Display Screens */
+    /* Strict 16:9 Ratio Container for Landscape Digital Display Screens */
     .screen-container {
       width: 100vw;
       height: 100vh;
-      max-width: calc(100vh * (9 / 16));
-      max-height: calc(100vw * (16 / 9));
-      aspect-ratio: 9 / 16;
+      max-width: calc(100vh * (16 / 9));
+      max-height: calc(100vw * (9 / 16));
+      aspect-ratio: 16 / 9;
       margin: 0 auto;
       position: relative;
       overflow: hidden;
-    }
-
-    /* Custom scrollbar for events list */
-    .custom-scroll::-webkit-scrollbar {
-      width: 5px;
-    }
-    .custom-scroll::-webkit-scrollbar-track {
-      background: rgba(0, 0, 0, 0.03);
-    }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: rgba(0, 0, 0, 0.15);
-      border-radius: 10px;
     }
   </style>
 </head>
 <body class="flex items-center justify-center min-h-screen text-slate-800 antialiased">
 
-  <div class="screen-container bg-ncsu-offwhite flex flex-col justify-between shadow-2xl border-x border-slate-800">
+  <div class="screen-container bg-ncsu-offwhite flex flex-col shadow-2xl">
 
-    <!-- SIMPLIFIED HEADER -->
-    <header class="bg-gradient-to-r from-ncsu-reynolds via-ncsu-red to-ncsu-reynolds text-white px-6 py-5 shadow-lg relative z-20 flex-none">
+    <!-- HEADER -->
+    <header class="bg-gradient-to-r from-ncsu-reynolds via-ncsu-red to-ncsu-reynolds text-white px-10 py-5 shadow-lg relative z-20 flex-none">
       <div class="flex items-center justify-between">
-        <div class="flex items-center space-x-3">
+        <div class="flex items-center space-x-5">
           <!-- NC State Block Logo -->
-          <div class="bg-white text-ncsu-red font-black font-display text-2xl tracking-tighter px-2.5 py-1 rounded shadow-md border border-slate-200">
+          <div class="bg-white text-ncsu-red font-black font-display text-4xl tracking-tighter px-3.5 py-1.5 rounded shadow-md border border-slate-200">
             NC STATE
           </div>
-          <div>
-            <h1 class="font-display font-black text-2xl tracking-wide uppercase leading-tight text-white">Academic Calendar</h1>
-          </div>
+          <h1 class="font-display font-black text-4xl tracking-wide uppercase leading-tight text-white">Academic Calendar</h1>
+          <span id="termLabel" class="ml-2 bg-white/15 border border-white/30 text-white font-bold uppercase tracking-widest text-lg px-4 py-1.5 rounded-lg">--</span>
         </div>
 
         <!-- Real-Time Clock & Date Display -->
         <div class="text-right">
-          <div id="liveClock" class="font-mono font-bold text-xl leading-none tracking-tight">--:-- --</div>
-          <div id="liveDate" class="text-xs text-red-100 font-bold uppercase tracking-wider mt-1">-- --- ----</div>
+          <div id="liveClock" class="font-mono font-bold text-4xl leading-none tracking-tight">--:-- --</div>
+          <div id="liveDate" class="text-base text-red-100 font-bold uppercase tracking-wider mt-1.5">-- --- ----</div>
         </div>
       </div>
     </header>
 
-    <main class="flex-1 overflow-hidden p-5 space-y-4 flex flex-col">
+    <main class="flex-1 min-h-0 p-8 grid grid-cols-12 gap-7">
 
-      <!-- CARD 1: DAYS COUNTDOWN HERO (Carmichael Aqua) -->
-      <section class="bg-white rounded-2xl p-5 shadow-card-deep border-t-8 border-ncsu-carmichael relative overflow-hidden flex-none text-center">
-        <div class="absolute -right-8 -bottom-8 w-32 h-32 bg-ncsu-carmichael/10 rounded-full blur-2xl pointer-events-none"></div>
+      <!-- LEFT COLUMN -->
+      <div class="col-span-5 flex flex-col gap-7 min-h-0">
 
-        <div class="flex items-center justify-center space-x-2 mb-1">
-          <div class="p-1.5 rounded-lg bg-ncsu-carmichael/10 text-ncsu-carmichael">
-            <i class="fa-solid fa-hourglass-half text-sm"></i>
-          </div>
-          <h2 class="font-display font-black text-slate-800 text-lg uppercase tracking-wider">Countdown To End Of Semester</h2>
-        </div>
+        <!-- CARD 1: DAYS COUNTDOWN HERO (Carmichael Aqua) -->
+        <section class="bg-white rounded-2xl p-7 shadow-card-deep border-t-8 border-ncsu-carmichael relative overflow-hidden flex-1 flex flex-col text-center">
+          <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-ncsu-carmichael/10 rounded-full blur-2xl pointer-events-none"></div>
 
-        <!-- Single Days Display -->
-        <div class="my-2 py-3 bg-gradient-to-b from-slate-50 to-slate-100/70 rounded-xl border border-slate-200/80 shadow-inner flex flex-col items-center justify-center">
-          <span id="daysRemaining" class="font-display font-black text-8xl sm:text-9xl text-ncsu-carmichael leading-none tracking-tight">--</span>
-          <span class="text-sm font-black text-slate-500 uppercase tracking-widest mt-2">Days Remaining</span>
-        </div>
-
-        <p class="text-xs font-semibold text-slate-500 mt-1">
-          Until Final Exams End • <span class="text-ncsu-carmichael font-bold">Dec 9, 2026</span>
-        </p>
-      </section>
-
-      <!-- CARD 2: NEXT UPCOMING MILESTONE (Pyroman Flame) -->
-      <section class="bg-gradient-to-br from-orange-500/10 via-white to-white rounded-2xl p-4 shadow-card-deep border-l-8 border-ncsu-pyroman flex-none relative overflow-hidden">
-        <div class="flex items-center justify-between mb-1.5">
-          <div class="flex items-center space-x-1.5">
-            <i class="fa-solid fa-bell text-ncsu-pyroman text-sm"></i>
-            <span class="text-sm font-extrabold uppercase tracking-wider text-ncsu-pyroman">Up Next</span>
-          </div>
-          <span id="nextDaysBadge" class="text-xs font-bold bg-ncsu-pyroman text-white px-2 py-0.5 rounded-md shadow-sm">Upcoming</span>
-        </div>
-
-        <h3 id="nextTitle" class="font-display font-bold text-slate-900 text-2xl leading-snug">--</h3>
-        <div class="mt-2 flex items-center justify-between text-sm text-slate-600 font-semibold border-t border-slate-100 pt-2">
-          <div class="flex items-center space-x-1.5 text-ncsu-reynolds font-bold">
-            <i class="fa-regular fa-calendar-check"></i>
-            <span id="nextDate">--</span>
-          </div>
-          <span id="nextType" class="bg-slate-100 px-2 py-0.5 rounded text-xs uppercase font-bold text-slate-700">Scheduled</span>
-        </div>
-      </section>
-
-      <!-- CARD 3: UPCOMING ACADEMIC DATES SCHEDULE (Bio-Indigo Accent) -->
-      <section class="bg-white rounded-2xl p-4 shadow-card-deep border-t-8 border-ncsu-indigo flex-1 flex flex-col overflow-hidden">
-        <div class="flex items-center justify-between mb-3 flex-none">
-          <div class="flex items-center space-x-2">
-            <div class="p-1.5 rounded-lg bg-ncsu-indigo/10 text-ncsu-indigo">
-              <i class="fa-solid fa-calendar-days text-base"></i>
+          <div class="flex items-center justify-center space-x-3 flex-none">
+            <div class="p-2 rounded-lg bg-ncsu-carmichael/10 text-ncsu-carmichael">
+              <i class="fa-solid fa-hourglass-half text-xl"></i>
             </div>
-            <h2 class="font-display font-black text-slate-900 text-xl uppercase tracking-wide">Upcoming Dates</h2>
+            <h2 id="countdownHeading" class="font-display font-black text-slate-800 text-2xl uppercase tracking-wider">Countdown</h2>
           </div>
-          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Fall 2026</span>
+
+          <!-- Single Days Display -->
+          <div class="my-4 flex-1 bg-gradient-to-b from-slate-50 to-slate-100/70 rounded-xl border border-slate-200/80 shadow-inner flex flex-col items-center justify-center">
+            <span id="daysRemaining" class="font-display font-black text-[11rem] text-ncsu-carmichael leading-none tracking-tight">--</span>
+            <span id="daysLabel" class="text-xl font-black text-slate-500 uppercase tracking-widest mt-2">Days Remaining</span>
+          </div>
+
+          <p class="text-lg font-semibold text-slate-500 flex-none">
+            <span id="countdownTargetLabel">--</span><span id="countdownSep"> • </span><span id="countdownTargetDate" class="text-ncsu-carmichael font-bold">--</span>
+          </p>
+        </section>
+
+        <!-- CARD 2: NEXT UPCOMING MILESTONE (Pyroman Flame) -->
+        <section class="bg-gradient-to-br from-orange-500/10 via-white to-white rounded-2xl p-6 shadow-card-deep border-l-8 border-ncsu-pyroman flex-none relative overflow-hidden">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center space-x-2">
+              <i class="fa-solid fa-bell text-ncsu-pyroman text-lg"></i>
+              <span class="text-lg font-extrabold uppercase tracking-wider text-ncsu-pyroman">Up Next</span>
+            </div>
+            <span id="nextDaysBadge" class="text-base font-bold bg-ncsu-pyroman text-white px-3 py-1 rounded-md shadow-sm">Upcoming</span>
+          </div>
+
+          <h3 id="nextTitle" class="font-display font-bold text-slate-900 text-4xl leading-snug">--</h3>
+          <div class="mt-3 flex items-center justify-between text-lg text-slate-600 font-semibold border-t border-slate-100 pt-3">
+            <div class="flex items-center space-x-2 text-ncsu-reynolds font-bold">
+              <i class="fa-regular fa-calendar-check"></i>
+              <span id="nextDate">--</span>
+            </div>
+            <span id="nextType" class="bg-slate-100 px-3 py-1 rounded text-sm uppercase font-bold text-slate-700">Scheduled</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN — CARD 3: UPCOMING ACADEMIC DATES (Bio-Indigo Accent) -->
+      <section class="col-span-7 bg-white rounded-2xl p-7 shadow-card-deep border-t-8 border-ncsu-indigo flex flex-col overflow-hidden min-h-0">
+        <div class="flex items-center justify-between mb-5 flex-none">
+          <div class="flex items-center space-x-3">
+            <div class="p-2 rounded-lg bg-ncsu-indigo/10 text-ncsu-indigo">
+              <i class="fa-solid fa-calendar-days text-xl"></i>
+            </div>
+            <h2 class="font-display font-black text-slate-900 text-3xl uppercase tracking-wide">Upcoming Dates</h2>
+          </div>
+          <div class="flex items-center space-x-4 text-sm font-bold uppercase tracking-wider text-slate-500">
+            <span class="flex items-center"><span class="w-3 h-3 rounded-sm bg-ncsu-innovation mr-1.5"></span>Classes</span>
+            <span class="flex items-center"><span class="w-3 h-3 rounded-sm bg-ncsu-hunt mr-1.5"></span>No Classes</span>
+            <span class="flex items-center"><span class="w-3 h-3 rounded-sm bg-ncsu-indigo mr-1.5"></span>Exams</span>
+            <span class="flex items-center"><span class="w-3 h-3 rounded-sm bg-ncsu-red mr-1.5"></span>Commencement</span>
+          </div>
         </div>
 
-        <!-- Event List - Shows Future Dates Only -->
-        <div id="eventsContainer" class="space-y-2 overflow-y-auto custom-scroll flex-1 pr-1">
-          <!-- Dynamically Populated by JavaScript -->
-        </div>
+        <!-- Event List - Shows Future Dates Only (filled by JavaScript) -->
+        <div id="eventsContainer" class="flex-1 min-h-0 grid grid-cols-1 grid-rows-8 gap-2.5"></div>
       </section>
 
     </main>
 
-    <!-- CLEAN FOOTER -->
-    <footer class="bg-ncsu-black text-white p-3.5 text-center text-xs flex-none border-t border-slate-800 relative z-20">
-      <div class="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
-        North Carolina State University
-      </div>
+    <!-- FOOTER -->
+    <footer class="bg-ncsu-black text-white px-10 py-3 flex-none flex items-center justify-between relative z-20">
+      <div class="text-sm font-bold text-slate-400 tracking-wider uppercase">North Carolina State University</div>
+      <div class="text-sm font-semibold text-slate-500">Source: University Registrar · Three-Year Academic Calendar</div>
     </footer>
 
   </div>
 
   <script>
-    // Official NC State Academic Calendar Data (Fall 2026)
-    const fall2026Events = [
-      { title: "First Day of Classes", date: "2026-08-17", type: "regular", desc: "Official start of Fall classes" },
-      { title: "Labor Day Holiday", date: "2026-09-07", type: "holiday", desc: "University Closed" },
-      { title: "Wellness Day", date: "2026-09-29", type: "holiday", desc: "No Classes Held" },
-      { title: "Fall Break", date: "2026-10-19", type: "holiday", desc: "No Classes (Oct 19 - 20)" },
-      { title: "Thanksgiving Recess", date: "2026-11-25", type: "holiday", desc: "No Classes (Nov 25 - 27)" },
-      { title: "Last Day of Classes", date: "2026-12-01", type: "regular", desc: "End of regular lectures" },
-      { title: "Reading Day", date: "2026-12-02", type: "regular", desc: "Preparation for final exams" },
-      { title: "Final Examinations", date: "2026-12-03", type: "exam", desc: "Exams begin (Dec 3 - 9)" },
-      { title: "Final Examinations End", date: "2026-12-09", type: "exam", desc: "Official term end" },
-      { title: "Fall Commencement", date: "2026-12-12", type: "regular", desc: "Graduation Ceremony" }
+    /*
+      Official NC State Academic Calendar
+      Source: https://studentservices.ncsu.edu/calendars/three-year-academic-calendar/
+      Only terms marked "Approved" on that page are included (Fall 2026 – Summer II 2030).
+      Tentative terms (Fall 2030 onward) are left out until the Registrar approves them.
+
+      Each event: [title, startDate, endDate (or null for one day), type]
+      Types: "regular" (classes), "holiday" (no classes), "exam", "commencement"
+    */
+    const ACADEMIC_TERMS = [
+      { name: "Fall 2026", events: [
+        ["First Day of Classes",   "2026-08-17", null,         "regular"],
+        ["Labor Day",              "2026-09-07", null,         "holiday"],
+        ["Wellness Day",           "2026-09-29", null,         "holiday"],
+        ["Fall Break",             "2026-10-19", "2026-10-20", "holiday"],
+        ["Thanksgiving",           "2026-11-25", "2026-11-27", "holiday"],
+        ["Last Day of Classes",    "2026-12-01", null,         "regular"],
+        ["Reading Day",            "2026-12-02", null,         "regular"],
+        ["Final Examinations",     "2026-12-03", "2026-12-09", "exam"],
+        ["Fall Commencement",      "2026-12-12", null,         "commencement"],
+      ]},
+      { name: "Spring 2027", events: [
+        ["First Day of Classes",   "2027-01-11", null,         "regular"],
+        ["MLK Jr. Day",            "2027-01-18", null,         "holiday"],
+        ["Wellness Day",           "2027-02-16", null,         "holiday"],
+        ["Spring Break",           "2027-03-15", "2027-03-19", "holiday"],
+        ["Last Day of Classes",    "2027-04-27", null,         "regular"],
+        ["Reading Day",            "2027-04-28", null,         "regular"],
+        ["Final Examinations",     "2027-04-29", "2027-05-05", "exam"],
+        ["Spring Commencement",    "2027-05-08", null,         "commencement"],
+      ]},
+      { name: "Summer I 2027", events: [
+        ["First Day of Classes",   "2027-05-19", null,         "regular"],
+        ["Memorial Day",           "2027-05-31", null,         "holiday"],
+        ["Juneteenth",             "2027-06-18", null,         "holiday"],
+        ["Last Day of Classes",    "2027-06-23", null,         "regular"],
+        ["Final Examinations",     "2027-06-24", "2027-06-25", "exam"],
+      ]},
+      { name: "Summer II 2027", events: [
+        ["First Day of Classes",   "2027-06-28", null,         "regular"],
+        ["Independence Day",       "2027-07-05", null,         "holiday"],
+        ["Last Day of Classes",    "2027-07-30", null,         "regular"],
+        ["Final Examinations",     "2027-08-02", "2027-08-03", "exam"],
+      ]},
+      { name: "Fall 2027", events: [
+        ["First Day of Classes",   "2027-08-23", null,         "regular"],
+        ["Labor Day",              "2027-09-06", null,         "holiday"],
+        ["Wellness Day",           "2027-09-28", null,         "holiday"],
+        ["Fall Break",             "2027-10-18", "2027-10-19", "holiday"],
+        ["Thanksgiving",           "2027-11-24", "2027-11-26", "holiday"],
+        ["Last Day of Classes",    "2027-12-07", null,         "regular"],
+        ["Reading Day",            "2027-12-08", null,         "regular"],
+        ["Final Examinations",     "2027-12-09", "2027-12-15", "exam"],
+        ["Fall Commencement",      "2027-12-18", null,         "commencement"],
+      ]},
+      { name: "Spring 2028", events: [
+        ["First Day of Classes",   "2028-01-10", null,         "regular"],
+        ["MLK Jr. Day",            "2028-01-17", null,         "holiday"],
+        ["Wellness Day",           "2028-02-15", null,         "holiday"],
+        ["Spring Break",           "2028-03-13", "2028-03-17", "holiday"],
+        ["Last Day of Classes",    "2028-04-25", null,         "regular"],
+        ["Reading Day",            "2028-04-26", null,         "regular"],
+        ["Final Examinations",     "2028-04-27", "2028-05-03", "exam"],
+        ["Spring Commencement",    "2028-05-06", null,         "commencement"],
+      ]},
+      { name: "Summer I 2028", events: [
+        ["First Day of Classes",   "2028-05-17", null,         "regular"],
+        ["Memorial Day",           "2028-05-29", null,         "holiday"],
+        ["Juneteenth",             "2028-06-19", null,         "holiday"],
+        ["Last Day of Classes",    "2028-06-21", null,         "regular"],
+        ["Final Examinations",     "2028-06-22", "2028-06-23", "exam"],
+      ]},
+      { name: "Summer II 2028", events: [
+        ["First Day of Classes",   "2028-06-26", null,         "regular"],
+        ["Independence Day",       "2028-07-04", null,         "holiday"],
+        ["Last Day of Classes",    "2028-07-28", null,         "regular"],
+        ["Final Examinations",     "2028-07-31", "2028-08-01", "exam"],
+      ]},
+      { name: "Fall 2028", events: [
+        ["First Day of Classes",   "2028-08-21", null,         "regular"],
+        ["Labor Day",              "2028-09-04", null,         "holiday"],
+        ["Wellness Day",           "2028-09-26", null,         "holiday"],
+        ["Fall Break",             "2028-10-16", "2028-10-17", "holiday"],
+        ["Thanksgiving",           "2028-11-22", "2028-11-24", "holiday"],
+        ["Last Day of Classes",    "2028-12-05", null,         "regular"],
+        ["Reading Day",            "2028-12-06", null,         "regular"],
+        ["Final Examinations",     "2028-12-07", "2028-12-13", "exam"],
+        ["Fall Commencement",      "2028-12-16", null,         "commencement"],
+      ]},
+      { name: "Spring 2029", events: [
+        ["First Day of Classes",   "2029-01-08", null,         "regular"],
+        ["MLK Jr. Day",            "2029-01-15", null,         "holiday"],
+        ["Wellness Day",           "2029-02-13", null,         "holiday"],
+        ["Spring Break",           "2029-03-12", "2029-03-16", "holiday"],
+        ["Last Day of Classes",    "2029-04-24", null,         "regular"],
+        ["Reading Day",            "2029-04-25", null,         "regular"],
+        ["Final Examinations",     "2029-04-26", "2029-05-02", "exam"],
+        ["Spring Commencement",    "2029-05-05", null,         "commencement"],
+      ]},
+      { name: "Summer I 2029", events: [
+        ["First Day of Classes",   "2029-05-16", null,         "regular"],
+        ["Memorial Day",           "2029-05-28", null,         "holiday"],
+        ["Juneteenth",             "2029-06-19", null,         "holiday"],
+        ["Last Day of Classes",    "2029-06-20", null,         "regular"],
+        ["Final Examinations",     "2029-06-21", "2029-06-22", "exam"],
+      ]},
+      { name: "Summer II 2029", events: [
+        ["First Day of Classes",   "2029-06-25", null,         "regular"],
+        ["Independence Day",       "2029-07-04", null,         "holiday"],
+        ["Last Day of Classes",    "2029-07-27", null,         "regular"],
+        ["Final Examinations",     "2029-07-30", "2029-07-31", "exam"],
+      ]},
+      { name: "Fall 2029", events: [
+        ["First Day of Classes",   "2029-08-20", null,         "regular"],
+        ["Labor Day",              "2029-09-03", null,         "holiday"],
+        ["Wellness Day",           "2029-09-25", null,         "holiday"],
+        ["Fall Break",             "2029-10-22", "2029-10-23", "holiday"],
+        ["Thanksgiving",           "2029-11-21", "2029-11-23", "holiday"],
+        ["Last Day of Classes",    "2029-12-04", null,         "regular"],
+        ["Reading Day",            "2029-12-05", null,         "regular"],
+        ["Final Examinations",     "2029-12-06", "2029-12-12", "exam"],
+        ["Fall Commencement",      "2029-12-15", null,         "commencement"],
+      ]},
+      { name: "Spring 2030", events: [
+        ["First Day of Classes",   "2030-01-14", null,         "regular"],
+        ["MLK Jr. Day",            "2030-01-21", null,         "holiday"],
+        ["Wellness Day",           "2030-02-19", null,         "holiday"],
+        ["Spring Break",           "2030-03-18", "2030-03-22", "holiday"],
+        ["Last Day of Classes",    "2030-04-30", null,         "regular"],
+        ["Reading Day",            "2030-05-01", null,         "regular"],
+        ["Final Examinations",     "2030-05-02", "2030-05-08", "exam"],
+        ["Spring Commencement",    "2030-05-11", null,         "commencement"],
+      ]},
+      { name: "Summer I 2030", events: [
+        ["First Day of Classes",   "2030-05-22", null,         "regular"],
+        ["Memorial Day",           "2030-05-27", null,         "holiday"],
+        ["Juneteenth",             "2030-06-19", null,         "holiday"],
+        ["Last Day of Classes",    "2030-06-26", null,         "regular"],
+        ["Final Examinations",     "2030-06-27", "2030-06-28", "exam"],
+      ]},
+      { name: "Summer II 2030", events: [
+        ["First Day of Classes",   "2030-07-01", null,         "regular"],
+        ["Independence Day",       "2030-07-04", null,         "holiday"],
+        ["Last Day of Classes",    "2030-08-02", null,         "regular"],
+        ["Final Examinations",     "2030-08-05", "2030-08-06", "exam"],
+      ]},
     ];
 
-    const semesterEndDate = "2026-12-09T23:59:59";
+    const MAX_LIST_ITEMS = 8;
+    const DAY_MS = 1000 * 60 * 60 * 24;
+
+    // For testing: add ?date=2027-03-16 to the URL to preview the board on another day.
+    function getToday() {
+      const override = new URLSearchParams(location.search).get("date");
+      const base = override ? parseDate(override) : new Date();
+      return new Date(base.getFullYear(), base.getMonth(), base.getDate());
+    }
+
+    function parseDate(str) {
+      return new Date(str + "T00:00:00");
+    }
+
+    function daysBetween(from, to) {
+      return Math.round((to - from) / DAY_MS);
+    }
+
+    function fmt(date, withWeekday) {
+      const opts = { month: 'short', day: 'numeric' };
+      if (withWeekday) opts.weekday = 'short';
+      return date.toLocaleDateString('en-US', opts);
+    }
+
+    function fmtRange(ev, withWeekday) {
+      if (ev.start.getTime() === ev.end.getTime()) return fmt(ev.start, withWeekday);
+      const sameMonth = ev.start.getMonth() === ev.end.getMonth();
+      if (sameMonth && !withWeekday) {
+        return `${fmt(ev.start)}–${ev.end.getDate()}`;
+      }
+      return `${fmt(ev.start, withWeekday)} – ${fmt(ev.end, withWeekday)}`;
+    }
+
+    // Flatten terms into event objects with real Date values
+    const TERMS = ACADEMIC_TERMS.map(term => {
+      const events = term.events.map(([title, start, end, type]) => ({
+        title, type, term: term.name,
+        start: parseDate(start),
+        end: parseDate(end || start),
+      }));
+      return { name: term.name, events, lastDay: events[events.length - 1].end };
+    });
+    const ALL_EVENTS = TERMS.flatMap(t => t.events);
+
+    const TYPE_STYLES = {
+      regular:      { border: "border-ncsu-innovation", bg: "bg-slate-50",       icon: "fa-calendar-day text-ncsu-innovation", label: "Classes" },
+      holiday:      { border: "border-ncsu-hunt",       bg: "bg-amber-50/60",    icon: "fa-umbrella-beach text-amber-600",     label: "No Classes" },
+      exam:         { border: "border-ncsu-indigo",     bg: "bg-indigo-50/50",   icon: "fa-file-pen text-ncsu-indigo",         label: "Exams" },
+      commencement: { border: "border-ncsu-red",        bg: "bg-red-50/50",      icon: "fa-graduation-cap text-ncsu-red",      label: "Commencement" },
+    };
 
     // Real-Time Clock & Date Update
     function updateClock() {
       const now = new Date();
-      const timeStr = now.toLocaleTimeString('en-US', { hour12: true, hour: '2-digit', minute: '2-digit' });
-      const dateStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-
-      document.getElementById('liveClock').textContent = timeStr;
-      document.getElementById('liveDate').textContent = dateStr;
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
-
-    function formatDate(dateStr) {
-      const d = new Date(dateStr + "T00:00:00");
-      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      document.getElementById('liveClock').textContent =
+        now.toLocaleTimeString('en-US', { hour12: true, hour: '2-digit', minute: '2-digit' });
+      document.getElementById('liveDate').textContent =
+        now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
     }
 
-    // Days-Only Countdown Logic
-    function updateCountdown() {
-      const target = new Date(semesterEndDate).getTime();
-      const now = new Date().getTime();
-      const diff = target - now;
+    // The current term is the first one that hasn't fully finished yet
+    function getCurrentTerm(today) {
+      return TERMS.find(t => t.lastDay >= today) || null;
+    }
 
-      if (diff <= 0) {
-        document.getElementById("daysRemaining").textContent = "0";
+    // Count down to the next big milestone of the current term:
+    // first day of classes → end of final exams → commencement
+    function updateCountdown(today, term) {
+      const heading = document.getElementById("countdownHeading");
+      const daysEl = document.getElementById("daysRemaining");
+      const daysLabel = document.getElementById("daysLabel");
+      const targetLabel = document.getElementById("countdownTargetLabel");
+      const targetDate = document.getElementById("countdownTargetDate");
+
+      if (!term) {
+        heading.textContent = "Calendar Update Needed";
+        daysEl.textContent = "—";
+        daysLabel.textContent = "No approved dates loaded";
+        targetLabel.textContent = "Add new terms from the Registrar";
+        targetDate.textContent = "";
+        document.getElementById("countdownSep").hidden = true;
         return;
       }
 
-      // Calculate total full days remaining
-      const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
-      document.getElementById("daysRemaining").textContent = String(days);
+      const first = term.events.find(e => e.title === "First Day of Classes");
+      const exams = term.events.find(e => e.type === "exam");
+      const commencement = term.events.find(e => e.type === "commencement");
+
+      const milestones = [
+        first        && { date: first.start,        heading: `Countdown to ${term.name}`,        label: "Until First Day of Classes" },
+        exams        && { date: exams.end,          heading: `Countdown to End of ${term.name}`, label: "Until Final Exams End" },
+        commencement && { date: commencement.start, heading: "Countdown to Commencement",        label: commencement.title },
+      ].filter(Boolean);
+
+      const target = milestones.find(m => m.date >= today) || milestones[milestones.length - 1];
+      const days = Math.max(0, daysBetween(today, target.date));
+
+      heading.textContent = target.heading;
+      daysEl.textContent = days === 0 ? "Today" : String(days);
+      daysEl.classList.toggle("text-[11rem]", days !== 0);
+      daysEl.classList.toggle("text-[7rem]", days === 0);
+      daysLabel.textContent = days === 0 ? "" : (days === 1 ? "Day Remaining" : "Days Remaining");
+      targetLabel.textContent = target.label;
+      targetDate.textContent = target.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     }
 
-    // Render Display Schedule (FUTURE DATES ONLY)
-    function renderSchedule() {
+    // Upcoming list (today onward, across terms) and the "Up Next" card
+    function renderSchedule(today) {
       const container = document.getElementById("eventsContainer");
       container.innerHTML = "";
-      const now = new Date();
-      // Set to start of today for accurate date comparison
-      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-      // Filter to keep ONLY upcoming/future dates
-      const upcomingEvents = fall2026Events.filter(ev => {
-        const evDate = new Date(ev.date + "T23:59:59");
-        return evDate >= todayStart;
-      });
+      const upcoming = ALL_EVENTS.filter(ev => ev.end >= today);
 
-      if (upcomingEvents.length === 0) {
-        document.getElementById("nextTitle").textContent = "Semester Complete";
-        document.getElementById("nextDate").textContent = "All term events finished";
-        document.getElementById("nextType").textContent = "COMPLETED";
-        document.getElementById("nextDaysBadge").textContent = "Finished";
-
+      if (upcoming.length === 0) {
+        document.getElementById("nextTitle").textContent = "No upcoming dates";
+        document.getElementById("nextDate").textContent = "Calendar needs new terms";
+        document.getElementById("nextType").textContent = "UPDATE";
+        document.getElementById("nextDaysBadge").textContent = "—";
         container.innerHTML = `
-          <div class="text-center py-8 text-slate-400 font-medium text-xs">
-            <i class="fa-solid fa-flag-checkered text-2xl mb-2 text-slate-300"></i>
-            <div>No remaining events for this term.</div>
-          </div>
-        `;
+          <div class="row-span-8 flex flex-col items-center justify-center text-slate-400 font-medium text-xl">
+            <i class="fa-solid fa-flag-checkered text-5xl mb-3 text-slate-300"></i>
+            <div>No remaining approved dates. Add the next terms from the Registrar's calendar.</div>
+          </div>`;
         return;
       }
 
-      // First upcoming event populates the "Up Next" hero card
-      const nextEvent = upcomingEvents[0];
-      document.getElementById("nextTitle").textContent = nextEvent.title;
-      document.getElementById("nextDate").textContent = formatDate(nextEvent.date);
-      document.getElementById("nextType").textContent = nextEvent.type.toUpperCase();
+      // "Up Next" hero card: the next date still ahead (today's events are flagged "Now" in the list),
+      // falling back to an in-progress event if nothing else is left
+      const next = upcoming.find(ev => ev.start > today) || upcoming[0];
+      const inProgress = next.start <= today;
+      const daysLeft = daysBetween(today, next.start);
+      document.getElementById("nextTitle").textContent = next.title;
+      document.getElementById("nextDate").textContent = `${fmtRange(next, true)} · ${next.term}`;
+      document.getElementById("nextType").textContent = TYPE_STYLES[next.type].label;
+      document.getElementById("nextDaysBadge").textContent =
+        inProgress ? (next.start.getTime() === next.end.getTime() ? "Today" : "Happening Now")
+                   : (daysLeft === 1 ? "Tomorrow" : `In ${daysLeft} Days`);
 
-      const nextEvDate = new Date(nextEvent.date + "T23:59:59");
-      const diffMs = nextEvDate.getTime() - now.getTime();
-      const daysLeft = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-      document.getElementById("nextDaysBadge").textContent = daysLeft > 0 ? `In ${daysLeft} Days` : "Today";
-
-      // Render all future events
-      upcomingEvents.forEach(ev => {
-        let borderClass = "border-ncsu-innovation";
-        let bgClass = "bg-slate-50";
-        let iconClass = "fa-calendar-day text-ncsu-innovation";
-
-        if (ev.type === "holiday") {
-          borderClass = "border-ncsu-hunt";
-          bgClass = "bg-amber-50/50";
-          iconClass = "fa-umbrella-beach text-amber-600";
-        } else if (ev.type === "exam") {
-          borderClass = "border-ncsu-indigo";
-          bgClass = "bg-indigo-50/40";
-          iconClass = "fa-file-pen text-ncsu-indigo";
-        }
+      // Upcoming list
+      let lastTerm = null;
+      upcoming.slice(0, MAX_LIST_ITEMS).forEach(ev => {
+        const s = TYPE_STYLES[ev.type];
+        const isNow = ev.start <= today;
+        const showTerm = ev.term !== lastTerm;
+        lastTerm = ev.term;
 
         const item = document.createElement("div");
-        item.className = `p-3 rounded-xl border-l-4 ${borderClass} ${bgClass} shadow-sm flex items-center justify-between`;
-
+        item.className = `px-5 rounded-xl border-l-[6px] ${s.border} ${s.bg} shadow-sm flex items-center justify-between min-h-0`;
         item.innerHTML = `
-          <div class="flex items-center space-x-3">
-            <div class="w-8 h-8 rounded-lg flex items-center justify-center bg-white shadow-sm border border-slate-200 flex-none">
-              <i class="fa-solid ${iconClass} text-xs"></i>
+          <div class="flex items-center space-x-4 min-w-0">
+            <div class="w-11 h-11 rounded-lg flex items-center justify-center bg-white shadow-sm border border-slate-200 flex-none">
+              <i class="fa-solid ${s.icon} text-lg"></i>
             </div>
-            <div>
-              <div class="font-bold text-base text-slate-900 leading-tight">${ev.title}</div>
-              <div class="text-xs text-slate-500 font-medium">${ev.desc}</div>
+            <div class="min-w-0">
+              <div class="font-bold text-2xl text-slate-900 leading-tight truncate">${ev.title}</div>
+              <div class="text-base text-slate-500 font-medium">
+                ${s.label}${showTerm ? ` · <span class="font-bold text-slate-600">${ev.term}</span>` : ""}
+              </div>
             </div>
           </div>
-          <div class="text-right flex-none pl-2">
-            <div class="text-sm font-black text-slate-800">${formatDate(ev.date)}</div>
-          </div>
-        `;
-
+          <div class="text-right flex-none pl-4 flex items-center space-x-3">
+            ${isNow ? `<span class="text-sm font-bold uppercase tracking-wider bg-ncsu-pyroman text-white px-2.5 py-1 rounded-md">Now</span>` : ""}
+            <div class="text-2xl font-black text-slate-800">${fmtRange(ev, false)}</div>
+          </div>`;
         container.appendChild(item);
       });
     }
 
-    // Initialize display board
-    updateCountdown();
-    renderSchedule();
+    function refreshBoard() {
+      const today = getToday();
+      const term = getCurrentTerm(today);
+      document.getElementById("termLabel").textContent = term ? term.name : "Update Needed";
+      updateCountdown(today, term);
+      renderSchedule(today);
+    }
+
+    // Initialize, then keep the clock live and re-check dates every minute
+    // so the board rolls over at midnight without a page reload.
+    updateClock();
+    refreshBoard();
+    setInterval(updateClock, 1000);
+    setInterval(refreshBoard, 60 * 1000);
   </script>
 </body>
 </html>
